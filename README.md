@@ -1,7 +1,7 @@
 # Coupang Korea MCP Server (쿠팡 MCP)
 
-[![Apify Store](https://img.shields.io/badge/Apify%20Store-coupang--search--detail--pro--api-00aa5b)](https://apify.com/studio001/coupang-search-detail-pro-api)
-[![Pricing](https://img.shields.io/badge/Pay--Per--Event-%241.40%20Gold%20%2F%20%242.00%20Free%20per%201K-blue)](https://apify.com/studio001/coupang-search-detail-pro-api)
+[![Apify Store](https://img.shields.io/badge/Apify%20Store-coupang--search--detail--pro--api-00aa5b)](https://apify.com/studio001/coupang-search-detail-pro-api?fpr=fp2m8h)
+[![Pricing](https://img.shields.io/badge/Pay--Per--Event-%241.40%20Gold%20%2F%20%242.00%20Free%20per%201K-blue)](https://apify.com/studio001/coupang-search-detail-pro-api?fpr=fp2m8h)
 [![Transport](https://img.shields.io/badge/MCP-Streamable%20HTTP-purple)](https://mcp.apify.com/?tools=fetch-actor-details,studio001/coupang-search-detail-pro-api)
 [![License: MIT](https://img.shields.io/badge/License-MIT-gray)](./LICENSE)
 
@@ -9,7 +9,7 @@
 
 Connect **Claude Code, Claude Desktop, Cursor, VS Code, or Windsurf** directly to live **Coupang Korea (쿠팡)** search rankings and product details over a single Streamable HTTP MCP URL — no login, no cookies, and zero headless browsers (`256 MB` RAM vs `2–4 GB` Playwright scrapers).
 
-Powered by **[`studio001/coupang-search-detail-pro-api`](https://apify.com/studio001/coupang-search-detail-pro-api)** on Apify (`$1.40/1K` Gold · `$2.00/1K` Free · `$0.00005` start fee · `$0` on failed queries · hard `maxTotalChargeUsd` spend cap).
+Powered by **[`studio001/coupang-search-detail-pro-api`](https://apify.com/studio001/coupang-search-detail-pro-api?fpr=fp2m8h)** on Apify (`$1.40/1K` Gold · `$2.00/1K` Free · `$0.00005` start fee · `$0` on failed queries · hard `maxTotalChargeUsd` spend cap).
 
 ---
 
@@ -111,7 +111,7 @@ Live Apify Store pricing comparison (audited continuously at [studio001inc.githu
 
 | Scraper / API | Free Tier / 1K | Gold Tier / 1K | Start Fee | Scope & Trade-off |
 |---|---:|---:|---:|---|
-| **[`studio001/coupang-search-detail-pro-api`](https://apify.com/studio001/coupang-search-detail-pro-api)** | **$2.00** | **$1.40** | **$0.00005** | Search + Detail in one `256 MB` zero-browser Actor; `$0` on failed queries. Newer listing (`users30d` still growing). |
+| **[`studio001/coupang-search-detail-pro-api`](https://apify.com/studio001/coupang-search-detail-pro-api?fpr=fp2m8h)** | **$2.00** | **$1.40** | **$0.00005** | Search + Detail in one `256 MB` zero-browser Actor; `$0` on failed queries. Newer listing (`users30d` still growing). |
 | `piotrv1001/coupang-listings-scraper` | $2.50 | $1.90 | $0.00005 | Listings/search only (no deep detail page specs); more established user count. |
 | `zen-studio/coupang-search-scraper` | $4.99 | $3.99 | $0.005 | Search only; established user base (`85+` 30d users). |
 | `zen-studio/coupang-detail-scraper` | $3.99 | $3.99 | $0.009 | Separate Actor for product detail (combining search + detail runs ~$8–$9/1K). |
@@ -144,7 +144,7 @@ Live Apify Store pricing comparison (audited continuously at [studio001inc.githu
 
 - **All 55 Studio 001 Actors in one MCP URL (Korea + US + B2B + Finance):** [`studio001inc/studio001-agent-tools`](https://github.com/studio001inc/studio001-agent-tools)
 - **Live honest price comparison & interactive MCP config builder:** [studio001inc.github.io/studio001-agent-tools](https://studio001inc.github.io/studio001-agent-tools/)
-- **Apify Storefront:** [apify.com/studio001/coupang-search-detail-pro-api](https://apify.com/studio001/coupang-search-detail-pro-api)
+- **Apify Storefront:** [apify.com/studio001/coupang-search-detail-pro-api](https://apify.com/studio001/coupang-search-detail-pro-api?fpr=fp2m8h)
 - **n8n templates, Clay recipes & Python examples:** [`studio001inc/studio001-apify-clients`](https://github.com/studio001inc/studio001-apify-clients)
 - **TikTok Shop US MCP Server:** [`studio001inc/tiktok-shop-us-mcp`](https://github.com/studio001inc/tiktok-shop-us-mcp)
 
