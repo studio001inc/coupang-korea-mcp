@@ -24,7 +24,7 @@ https://mcp.apify.com/?tools=fetch-actor-details,studio001/coupang-search-detail
   - `fetch-actor-details` — free schema & pricing inspection before running
   - `studio001--coupang-search-detail-pro-api` — Coupang Korea keyword search & product detail extraction
 - **Extracted fields:** `organicRank`, ad vs organic indicator, sale/original price, discount rate, unit price, rating, review count, stock, Rocket Delivery (`로켓배송` / `로켓와우` / `로켓직구`) badges, delivery text, `productId` / `itemId` / `vendorItemId`. With `includeDetails`, each result also gets its product page: brand, category path, every SKU option with its own price and stock, images, description, and the seller when the page names one.
-- **Monitor:** set `monitorKey` and schedule the same input. Each run compares with the last one and marks rows `new`, `changed` or `unchanged` with `alert`, `changeReasons` (`price_drop`, `sold_out`, `low_stock`, ...), `priceChange` and `rankChange`; `onlyChanges` returns and bills only the alerts, and products that left the results come back as free `removed` rows after two runs without them.
+- **Monitor:** set `monitorName` and schedule the same input. Each run compares with the last one and marks rows `new`, `changed` or `unchanged` with `alert`, `changeReasons` (`price_drop`, `sold_out`, `low_stock`, ...), `priceChange` and `rankChange`; `onlyChanges` returns and bills only the alerts, and products that left the results come back as free `removed` rows after two runs without them.
 
 ---
 
@@ -117,7 +117,7 @@ https://mcp.apify.com/?tools=fetch-actor-details,studio001/coupang-search-detail
 - *"Search Coupang Korea for `무선 이어폰`, return the top 20 organic results (excluding ads) with price, unit price, rating, review count, and Rocket Delivery status."*
 - *"Check our SKU's organic rank on Coupang for `단백질 쉐이크` and compare prices and discounts against the top 10 Rocket Delivery competitors."*
 - *"Fetch the product page (brand, category, options with stock) and `vendorItemId` for these 5 Coupang URLs."*
-- *"Every morning, check the top 20 Coupang results for `선크림` with monitorKey `sunscreen-top-20` and onlyChanges, and tell me which products dropped in price, sold out or left the list."*
+- *"Every morning, check the top 20 Coupang results for `선크림` with monitorName `sunscreen-top-20` and onlyChanges, and tell me which products dropped in price, sold out or left the list."*
 
 ---
 
@@ -127,7 +127,7 @@ Checked against public Apify `/v2/acts` metadata and default-build input schemas
 
 | Actor | Run start | Search row | Product page added | Change tracking | Platform usage |
 |---|---:|---:|---|---|---|
-| **[`studio001/coupang-search-detail-pro-api`](https://apify.com/studio001/coupang-search-detail-pro-api?fpr=fp2m8h)** | **$0.00005** | **$2.00 → $1.40** | row billed as detail, $7.00 → $5.50 | `monitorKey` or `previousDatasetId`; removed rows `$0`; with `onlyChanges` unchanged rows `$0` | **Included** |
+| **[`studio001/coupang-search-detail-pro-api`](https://apify.com/studio001/coupang-search-detail-pro-api?fpr=fp2m8h)** | **$0.00005** | **$2.00 → $1.40** | row billed as detail, $7.00 → $5.50 | `monitorName` or `previousDatasetId`; removed rows `$0`; with `onlyChanges` unchanged rows `$0` | **Included** |
 | `zen-studio/coupang-search-scraper` | $0.005 | $4.99 → $3.99 | +$2.99 add-on | none in input | Included |
 | `abotapi/coupang-scraper` | $0.003 | $1.90 → $1.50 | +$0.60 → +$0.30 add-on | `incrementalMode`, `stateKey`; unchanged and expired rows optional and billed | Paid by the user |
 | `omkar-cloud/coupang-scraper` | $0.00005 | $2.00 → $1.40 | +$3.00 → +$2.10 add-on | `onlyNewOrChanged` on price, list price, discount or sold-out; `monitorName` | Included |
@@ -153,7 +153,7 @@ Cheaper product pages exist (abotapi, omkar-cloud). This Actor's case is the mon
 
 ### 활용 예시
 - 키워드별 **쿠팡 자연 검색 순위(오가닉 랭킹)** 및 로켓배송 경쟁 상품 가격 모니터링
-- `monitorKey`로 같은 검색을 매일 돌려 가격 변동, 품절, 새로 들어오거나 빠진 상품만 받기(`onlyChanges`)
+- `monitorName`로 같은 검색을 매일 돌려 가격 변동, 품절, 새로 들어오거나 빠진 상품만 받기(`onlyChanges`)
 - 상품 URL 기반 **옵션과 SKU** 일괄 수집 및 마진 분석
 - 한국 이커머스 자동화 (쿠팡 + 올리브영 + 네이버 블로그/카페 n8n 워크플로우: [`studio001-apify-clients`](https://github.com/studio001inc/studio001-apify-clients))
 
