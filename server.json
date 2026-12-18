@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "dev.studio001/coupang-korea-mcp",
   "title": "Coupang Korea MCP (Studio 001)",
-  "description": "Coupang Korea search results, product details, organic rank and Rocket delivery flags.",
-  "version": "1.1.2",
+  "description": "Coupang Korea search ranks, product pages, Rocket flags and a price and stock monitor.",
+  "version": "1.2.0",
   "websiteUrl": "https://github.com/studio001inc/coupang-korea-mcp",
   "icons": [
     {

@@ -567,6 +567,961 @@ export default [
     }
   },
   {
+    "name": "studio001--coupang-search-detail-pro-api",
+    "title": "studio001/coupang-search-detail-pro-api",
+    "description": "This tool calls the Actor \"studio001/coupang-search-detail-pro-api\" and retrieves its output results.\nActor description: Coupang Korea search and SKU detail API with a price, stock and rank monitor: organicRank, ads, Rocket badges, prices, ratings, brand, category and options, plus new, changed and removed products between runs. Search $1.40/1K Gold; detail $5.50/1K Gold; no item fee on failures.",
+    "inputSchema": {
+      "title": "Coupang Search & Product Detail Pro API Input",
+      "description": "Coupang Korea (coupang.com) keyword search rankings with organic vs sponsored placement, Rocket badges, prices and ratings, optional product page details for every result, and price, stock and rank change tracking between runs.",
+      "type": "object",
+      "required": [],
+      "properties": {
+        "queries": {
+          "title": "Search Queries (검색어)",
+          "type": "array",
+          "description": "Korean or English Coupang search keywords (used when mode is 'search'). Defaults to [\"선크림\"] if omitted when no productUrls are given.\nExample values: [\"선크림\"]",
+          "example": [
+            "선크림",
+            "비타민C 세럼"
+          ],
+          "items": {
+            "title": "Search Queries (검색어)",
+            "description": "Korean or English Coupang search keywords (used when mode is 'search'). Defaults to [\"선크림\"] if omitted when no productUrls are given.",
+            "type": "string"
+          },
+          "examples": [
+            "선크림"
+          ]
+        },
+        "mode": {
+          "title": "Extraction Mode (수집 모드)",
+          "type": "string",
+          "description": "search: Coupang KR keyword search with organic/ad detection, Rocket badges, ratings & prices; detail: extract full structured product details from Coupang product URLs or numeric product IDs.\nExample values: \"search\"",
+          "enum": [
+            "search",
+            "detail"
+          ],
+          "enumTitles": [
+            "Keyword Search (키워드 검색)",
+            "Product Detail URLs / IDs (상품 상세)"
+          ],
+          "default": "search",
+          "examples": [
+            "search"
+          ]
+        },
+        "includeDetails": {
+          "title": "Add product page details to search results (상세 정보 포함)",
+          "type": "boolean",
+          "description": "Search mode: open each result's product page in the same run and add brand, category path, options, description, all images and the seller when the page names one. A completed row is billed once as a detail product instead of a search product. If the page cannot be read, the row stays a plain search row at the search price.",
+          "default": false
+        },
+        "productUrls": {
+          "title": "Product URLs or IDs (상품 URL 또는 ID)",
+          "type": "array",
+          "description": "Coupang desktop/mobile product URLs (e.g., https://www.coupang.com/vp/products/1473062788?itemId=19169252950&vendorItemId=80265071820) or bare numeric product IDs (used when mode is 'detail').",
+          "default": [],
+          "example": [
+            "https://www.coupang.com/vp/products/1473062788?itemId=19169252950&vendorItemId=80265071820",
+            "6137107869"
+          ],
+          "items": {
+            "title": "Product URLs or IDs (상품 URL 또는 ID)",
+            "description": "Coupang desktop/mobile product URLs (e.g., https://www.coupang.com/vp/products/1473062788?itemId=19169252950&vendorItemId=80265071820) or bare numeric product IDs (used when mode is 'detail').",
+            "type": "string"
+          }
+        },
+        "datasetId": {
+          "title": "Upstream Dataset ID (상위 데이터셋)",
+          "type": "string",
+          "description": "Optional Apify dataset from Coupang Search Scraper or another Actor. Reads productUrl/url or productId+itemId+vendorItemId and automatically runs detail mode when no keyword is supplied.",
+          "resourceType": "dataset"
+        },
+        "datasetItems": {
+          "title": "Inline Dataset Rows (인라인 데이터 행)",
+          "type": "array",
+          "description": "Optional inline upstream rows for n8n/Make/Code nodes. Uses the same productUrl/url/productId auto-detection as datasetId.",
+          "default": [],
+          "items": {
+            "title": "Inline Dataset Rows (인라인 데이터 행)",
+            "description": "Optional inline upstream rows for n8n/Make/Code nodes. Uses the same productUrl/url/productId auto-detection as datasetId.",
+            "type": "object"
+          }
+        },
+        "datasetUrlField": {
+          "title": "Dataset URL Field (선택)",
+          "type": "string",
+          "description": "Optional explicit row field containing Coupang URLs or product IDs. Leave blank for automatic detection.",
+          "default": ""
+        },
+        "maxDatasetItems": {
+          "title": "Max Dataset Rows",
+          "type": "integer",
+          "description": "Maximum upstream rows loaded from datasetId (1-1000).\nExample values: 100",
+          "default": 100,
+          "minimum": 1,
+          "maximum": 1000,
+          "examples": [
+            100
+          ]
+        },
+        "monitorKey": {
+          "title": "Monitor name (감시 이름)",
+          "type": "string",
+          "description": "Name this watch, for example sunscreen-top-20, and schedule the same input. Each run compares its products with the last run of the same name, then saves the new snapshot in a key-value store in your own Apify account (coupang-search-detail-pro-monitors). A product is reported removed after two runs in a row without it. Run one monitorKey at a time. Leave empty to skip tracking."
+        },
+        "alertOn": {
+          "title": "What counts as an alert (알림 기준)",
+          "type": "string",
+          "description": "Which changes make a row an alert, which is what onlyChanges returns. New products and products that left the results always count. Coupang shows different page loads slightly different rankings, so rank alerts are opt-in; organicRank and rankChange are on every row either way. Under onlyChanges the alert is decided on the search card, so a seller-only change shows only with onlyChanges off.\nExample values: \"price_stock\"",
+          "enum": [
+            "price_stock",
+            "price_stock_rank",
+            "any",
+            "new_removed"
+          ],
+          "enumTitles": [
+            "Price or stock changed",
+            "Price or stock changed, or organic rank moved 3+ places",
+            "Any change, including every rank move, rating, review count, seller and Rocket",
+            "Only products entering or leaving the results"
+          ],
+          "default": "price_stock",
+          "examples": [
+            "price_stock"
+          ]
+        },
+        "onlyChanges": {
+          "title": "Only return and bill alerts (변화만 출력)",
+          "type": "boolean",
+          "description": "Needs monitorKey or previousDatasetId and search queries. Search rows that are not alerts are skipped at $0 and their product pages are not opened. Product-detail rows (productUrls, datasets) cost a page each and are always returned. If nothing changed, you get one $0 no_changes row.",
+          "default": false
+        },
+        "previousDatasetId": {
+          "title": "Compare with a previous dataset (직전 데이터셋 비교)",
+          "type": "string",
+          "description": "Optional dataset from an earlier run of this Actor, Coupang Search Scraper or Coupang Product Detail Scraper (up to 10,000 rows). Used for the comparison instead of the monitorKey snapshot. The run gets read-only access to this dataset.",
+          "resourceType": "dataset",
+          "nullable": true
+        },
+        "sort": {
+          "title": "Search Sort Order (정렬 순서)",
+          "type": "string",
+          "description": "Coupang SERP sort order (scoreDesc = Coupang Ranking, salePriceAsc = Lowest Price, salePriceDesc = Highest Price, saleCountDesc = Best Selling, latestAsc = Latest).\nExample values: \"scoreDesc\"",
+          "enum": [
+            "scoreDesc",
+            "salePriceAsc",
+            "salePriceDesc",
+            "saleCountDesc",
+            "latestAsc"
+          ],
+          "enumTitles": [
+            "Coupang Ranking (쿠팡 랭킹순)",
+            "Lowest Price (낮은가격순)",
+            "Highest Price (높은가격순)",
+            "Best Selling (판매량순)",
+            "Latest (최신순)"
+          ],
+          "default": "scoreDesc",
+          "examples": [
+            "scoreDesc"
+          ]
+        },
+        "maxProductsPerQuery": {
+          "title": "Max Products Per Query (최대 수집 상품 수)",
+          "type": "integer",
+          "description": "Maximum number of products to extract per keyword in search mode (supports multi-page pagination up to 100).\nExample values: 20",
+          "default": 20,
+          "minimum": 1,
+          "maximum": 100,
+          "unit": "products",
+          "examples": [
+            20
+          ]
+        },
+        "excludeAds": {
+          "title": "Exclude Sponsored Ad Listings (광고 상품 제외)",
+          "type": "boolean",
+          "description": "Skip sponsored ad placements (srp_product_ads) in search mode to return clean sequential organic rankings (organicRank).\nExample values: true",
+          "default": true,
+          "examples": [
+            true
+          ]
+        },
+        "rocketOnly": {
+          "title": "Rocket Delivery Only (로켓배송 상품만)",
+          "type": "boolean",
+          "description": "Keep only Rocket Delivery / Rocket Merchant / Rocket Fresh / Rocket Global eligible products in search mode.",
+          "default": false
+        },
+        "minPrice": {
+          "title": "Minimum Price (KRW)",
+          "type": "integer",
+          "description": "Optional lower salePrice bound in Korean Won (KRW) applied in search mode.",
+          "minimum": 0,
+          "unit": "KRW",
+          "example": 10000
+        },
+        "maxPrice": {
+          "title": "Maximum Price (KRW)",
+          "type": "integer",
+          "description": "Optional upper salePrice bound in Korean Won (KRW) applied in search mode.",
+          "minimum": 0,
+          "unit": "KRW",
+          "example": 50000
+        },
+        "minRating": {
+          "title": "Minimum Rating (0–5)",
+          "type": "number",
+          "description": "Optional minimum star rating filter in search mode (e.g., 4.5).",
+          "minimum": 0,
+          "maximum": 5,
+          "example": 4.5
+        },
+        "proxyConfiguration": {
+          "title": "Proxy Configuration",
+          "type": "object",
+          "description": "Apify Proxy configuration. Apify Web Unblocker is the default for Coupang pages (conflicting country flags are normalized at runtime).\nExample values: {\"useApifyProxy\":true,\"apifyProxyGroups\":[\"UNBLOCKER\"]}",
+          "default": {
+            "useApifyProxy": true,
+            "apifyProxyGroups": [
+              "UNBLOCKER"
+            ]
+          },
+          "properties": {
+            "useApifyProxy": {
+              "title": "Use Apify Proxy",
+              "type": "boolean",
+              "description": "Whether to use Apify Proxy. Set this to false when you want to use custom proxy URLs.",
+              "default": true
+            },
+            "apifyProxyGroups": {
+              "title": "Apify Proxy Groups",
+              "type": "array",
+              "description": "Select specific Apify Proxy groups to use (e.g., RESIDENTIAL, DATACENTER).\n**DATACENTER:**\nThe fastest and cheapest option. It uses datacenters to change your IP address. Note that there is a chance of being blocked because of the activity of other users.\n\n**RESIDENTIAL:**\nIP addresses located in homes and offices around the world. These IPs are the least likely to be blocked.",
+              "items": {
+                "type": "string",
+                "title": "Proxy group name",
+                "description": "Proxy group name",
+                "enum": [
+                  "RESIDENTIAL",
+                  "DATACENTER"
+                ]
+              }
+            },
+            "proxyUrls": {
+              "title": "Proxy URLs",
+              "type": "array",
+              "description": "List of custom proxy URLs to be used instead of the Apify Proxy.",
+              "items": {
+                "type": "string",
+                "title": "Custom proxy URL",
+                "description": "Custom proxy URL"
+              }
+            }
+          },
+          "required": [
+            "useApifyProxy"
+          ],
+          "examples": [
+            {
+              "useApifyProxy": true,
+              "apifyProxyGroups": [
+                "UNBLOCKER"
+              ]
+            }
+          ]
+        },
+        "maxTotalChargeUsd": {
+          "title": "Max Total Charge (USD)",
+          "type": "number",
+          "description": "Optional hard Pay-Per-Event spending cap (USD) for this run. Stops pushing/charging before crossing this cap.",
+          "minimum": 0,
+          "unit": "USD",
+          "example": 0.5
+        },
+        "waitSecs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 45,
+          "default": 30,
+          "description": "Max seconds (0–45, default 30) to cap the wait for the Actor run to reach terminal state. For long-running Actors the response returns at the cap with the current run status; follow `nextStep` to poll via get-actor-run. Set to 0 to fire-and-forget."
+        }
+      },
+      "$id": "https://apify.com/mcp/studio001--coupang-search-detail-pro-api/schema.json"
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "runId": {
+          "type": "string",
+          "description": "Actor run ID"
+        },
+        "apifyConsoleUrl": {
+          "type": "string",
+          "description": "Personalized Apify Console link to the run; present only for Console sessions"
+        },
+        "actorId": {
+          "type": "string",
+          "description": "Stable Apify Actor ID from the run record"
+        },
+        "actorName": {
+          "type": "string",
+          "description": "\"username/actor-name\""
+        },
+        "status": {
+          "type": "string",
+          "description": "Run status: READY | RUNNING | TIMING-OUT | TIMED-OUT | ABORTING | ABORTED | SUCCEEDED | FAILED"
+        },
+        "statusMessage": {
+          "type": "string",
+          "description": "Pass-through from Apify run.statusMessage"
+        },
+        "exitCode": {
+          "type": "number",
+          "description": "Actor process exit code; populated for terminal states (especially FAILED)"
+        },
+        "startedAt": {
+          "type": "string",
+          "description": "ISO timestamp when the run started"
+        },
+        "finishedAt": {
+          "type": "string",
+          "description": "ISO timestamp when the run finished (terminal states only)"
+        },
+        "stats": {
+          "type": "object",
+          "description": "Run statistics",
+          "properties": {
+            "runTimeSecs": {
+              "type": "number"
+            },
+            "computeUnits": {
+              "type": "number"
+            },
+            "memMaxBytes": {
+              "type": "number"
+            }
+          }
+        },
+        "storages": {
+          "type": "object",
+          "description": "Dataset and key-value store metadata, keyed by alias. \"default\" is always the primary entry.",
+          "properties": {
+            "datasets": {
+              "type": "object",
+              "description": "Map of dataset alias → metadata. Key \"default\" is always the run's primary dataset.",
+              "properties": {
+                "default": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Dataset ID"
+                    },
+                    "apifyConsoleUrl": {
+                      "type": "string",
+                      "description": "Personalized Apify Console link to the dataset; present only for Console sessions"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "itemCount": {
+                      "type": "number"
+                    },
+                    "inflatedBytes": {
+                      "type": "number",
+                      "description": "Approximate uncompressed byte size of the dataset. Use with itemCount to pick limit/fields before fetching."
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Paths that work as a fields selection (e.g. [\"results\", \"metadata.url\"]); an array field appears by its top-level name."
+                    },
+                    "itemsSchema": {
+                      "type": "object",
+                      "description": "JSON Schema for rows in the dataset at `storages.datasets.default.id`: the field names and types the Actor declares. It describes the row shape and is not part of the response, which does not include the rows either. Its top-level field names work in the `fields` selection of `get-dataset-items`.",
+                      "properties": {
+                        "mode": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "query": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "sort": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "page": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "rank": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "organicRank": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "productId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "itemId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "vendorItemId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "productName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "brandName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "categoryPath": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "currency": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "salePrice": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "originalPrice": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "discountRate": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "unitPriceText": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "rating": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "reviewCount": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "isAd": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "isRocket": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "isRocketMerchant": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "isRocketGlobal": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "isTomorrowDelivery": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "isCoupangPick": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "freeShipping": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "isSoldOut": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "isLowStock": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "deliveryDateText": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "shippingInfoText": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "cashbackText": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "couponText": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "sellerName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "description": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "badges": {
+                          "type": [
+                            "array",
+                            "null"
+                          ],
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "images": {
+                          "type": [
+                            "array",
+                            "null"
+                          ],
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "specifications": {
+                          "type": [
+                            "object",
+                            "null"
+                          ]
+                        },
+                        "options": {
+                          "type": [
+                            "array",
+                            "null"
+                          ]
+                        },
+                        "imageUrl": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "productUrl": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "sourceDatasetId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "scrapedAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "searchScope": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "detailStatus": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "detailError": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "changeType": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "alert": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "changeReasons": {
+                          "type": [
+                            "array",
+                            "null"
+                          ],
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "changedFields": {
+                          "type": [
+                            "array",
+                            "null"
+                          ],
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "previousValues": {
+                          "type": [
+                            "object",
+                            "null"
+                          ]
+                        },
+                        "previousScrapedAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "priceChange": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "priceChangePct": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "rankChange": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "reviewCountChange": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "lastSeenOrganicRank": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "message": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "monitorKey": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "previousDatasetId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "status": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "error": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              },
+              "required": [
+                "default"
+              ],
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Dataset ID"
+                  },
+                  "apifyConsoleUrl": {
+                    "type": "string",
+                    "description": "Personalized Apify Console link to the dataset; present only for Console sessions"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "itemCount": {
+                    "type": "number"
+                  },
+                  "inflatedBytes": {
+                    "type": "number",
+                    "description": "Approximate uncompressed byte size of the dataset. Use with itemCount to pick limit/fields before fetching."
+                  },
+                  "fields": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Paths that work as a fields selection (e.g. [\"results\", \"metadata.url\"]); an array field appears by its top-level name."
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "keyValueStores": {
+              "type": "object",
+              "description": "Map of key-value store alias → metadata. Key \"default\" is always the run's primary store.",
+              "properties": {
+                "default": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Key-value store ID"
+                    },
+                    "apifyConsoleUrl": {
+                      "type": "string",
+                      "description": "Personalized Apify Console link to the store; present only for Console sessions"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "keyCount": {
+                      "type": "number",
+                      "description": "Total number of keys (omitted when truncated)"
+                    },
+                    "keys": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Up to 50 key names"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              },
+              "required": [
+                "default"
+              ],
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Key-value store ID"
+                  },
+                  "apifyConsoleUrl": {
+                    "type": "string",
+                    "description": "Personalized Apify Console link to the store; present only for Console sessions"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "keyCount": {
+                    "type": "number",
+                    "description": "Total number of keys (omitted when truncated)"
+                  },
+                  "keys": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Up to 50 key names"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          }
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Links to the run's results, keyed by the names the Actor gives its outputs. Links to the default dataset and key-value store open without a token. Absent when the Actor defines no outputs, and in abort responses."
+        },
+        "tip": {
+          "type": "object",
+          "description": "Advisory guidance RAG Web Browser wrote to its key-value store under the reserved \"TIP\" key",
+          "properties": {
+            "message": {
+              "type": "string",
+              "description": "Truncated to 300 characters, with a trailing ellipsis if the Actor's message was longer"
+            },
+            "level": {
+              "type": "string",
+              "enum": [
+                "info",
+                "warning"
+              ],
+              "description": "Omitted when the Actor wrote an unrecognized level"
+            },
+            "recommendedActorId": {
+              "type": "string",
+              "description": "Apify Actor ID the tip recommends, when it names one"
+            },
+            "caveat": {
+              "type": "string",
+              "description": "Present when this session cannot run the Actor the tip recommends"
+            }
+          },
+          "required": [
+            "message"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "description": "Past-tense summary of the run state"
+        },
+        "nextStep": {
+          "type": "string",
+          "description": "One primary follow-up action with identifiers interpolated"
+        },
+        "usageNotice": {
+          "type": "string",
+          "description": "Present when the account is close to its monthly usage limit: what the user can do before runs get blocked. Pass it on to the user."
+        }
+      },
+      "required": [
+        "runId",
+        "actorId",
+        "status",
+        "storages",
+        "summary",
+        "nextStep"
+      ]
+    },
+    "annotations": {
+      "title": "studio001/coupang-search-detail-pro-api",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true
+    },
+    "icons": [
+      {
+        "src": "https://apify-image-uploads-prod.s3.us-east-1.amazonaws.com/CLNK8ncoujF7p3KzA-actor-nZd550SC6x833xZJA-vE1UL0tF1v-coupang-search-detail-pro-api.png",
+        "mimeType": "image/png"
+      }
+    ]
+  },
+  {
     "name": "get-actor-run",
     "title": "Get Actor run",
     "description": "Get detailed information about a specific Actor run.\n\nReturns run result: status, storages (datasets/keyValueStores alias map), output (links to results, when the Actor defines outputs), stats, summary, nextStep.\n- summary describes the past (e.g. \"SUCCEEDED in 22s. 47 items; 3 fields available.\").\n- nextStep prescribes one primary follow-up action with identifiers interpolated (e.g. \"Use get-dataset-items with datasetId=...\").\n- waitSecs (0–45, default 30) waits up to that many seconds for terminal status before returning.\n\nUSAGE:\n- Use to check the status of a run started by any Actor-running tool.\n- Pass waitSecs > 0 to block until terminal (or until the cap elapses).\n\nUSAGE EXAMPLES:\n- user_input: Show details of run y2h7sK3Wc\n- user_input: Wait for run y2h7sK3Wc to finish",
@@ -1373,779 +2328,5 @@ export default [
       "idempotentHint": true,
       "openWorldHint": false
     }
-  },
-  {
-    "name": "studio001--coupang-search-detail-pro-api",
-    "title": "studio001/coupang-search-detail-pro-api",
-    "description": "This tool calls the Actor \"studio001/coupang-search-detail-pro-api\" and retrieves its output results.\nActor description: Coupang Korea search and SKU detail API with datasetId chaining, organicRank, Rocket badges, prices, ratings, seller, options and specifications. Search $1.40/1K Gold; detail $5.50/1K Gold; no item fee on failures.",
-    "inputSchema": {
-      "title": "Coupang Search & Product Detail Pro API Input",
-      "description": "Extract Coupang Korea (coupang.com) keyword search rankings, Rocket Delivery badges, organic vs sponsored placements, and full product detail specs/options at 256 MB RAM.",
-      "type": "object",
-      "required": [],
-      "properties": {
-        "queries": {
-          "title": "Search Queries (검색어)",
-          "description": "Korean or English Coupang search keywords (used when mode is 'search'). Defaults to [\"선크림\"] if omitted when no productUrls are given.\nExample values: [\"선크림\"]",
-          "type": "array",
-          "prefill": [
-            "선크림"
-          ],
-          "items": {
-            "title": "Search Queries (검색어)",
-            "description": "Korean or English Coupang search keywords (used when mode is 'search'). Defaults to [\"선크림\"] if omitted when no productUrls are given.",
-            "type": "string"
-          },
-          "examples": [
-            "선크림"
-          ]
-        },
-        "mode": {
-          "title": "Extraction Mode (수집 모드)",
-          "description": "search: Coupang KR keyword search with organic/ad detection, Rocket badges, ratings & prices; detail: extract full structured product details from Coupang product URLs or numeric product IDs.\nExample values: \"search\"",
-          "type": "string",
-          "enum": [
-            "search",
-            "detail"
-          ],
-          "default": "search",
-          "prefill": "search",
-          "examples": [
-            "search"
-          ]
-        },
-        "productUrls": {
-          "title": "Product URLs or IDs (상품 URL 또는 ID)",
-          "description": "Coupang desktop/mobile product URLs (e.g., https://www.coupang.com/vp/products/1473062788?itemId=19169252950&vendorItemId=80265071820) or bare numeric product IDs (used when mode is 'detail').",
-          "type": "array",
-          "default": [],
-          "items": {
-            "title": "Product URLs or IDs (상품 URL 또는 ID)",
-            "description": "Coupang desktop/mobile product URLs (e.g., https://www.coupang.com/vp/products/1473062788?itemId=19169252950&vendorItemId=80265071820) or bare numeric product IDs (used when mode is 'detail').",
-            "type": "string"
-          }
-        },
-        "datasetId": {
-          "title": "Upstream Dataset ID (상위 데이터셋)",
-          "description": "Optional Apify dataset from Coupang Search Scraper or another Actor. Reads productUrl/url or productId+itemId+vendorItemId and automatically runs detail mode when no keyword is supplied.",
-          "type": "string"
-        },
-        "datasetItems": {
-          "title": "Inline Dataset Rows (인라인 데이터 행)",
-          "description": "Optional inline upstream rows for n8n/Make/Code nodes. Uses the same productUrl/url/productId auto-detection as datasetId.",
-          "type": "array",
-          "default": [],
-          "items": {
-            "title": "Inline Dataset Rows (인라인 데이터 행)",
-            "description": "Optional inline upstream rows for n8n/Make/Code nodes. Uses the same productUrl/url/productId auto-detection as datasetId.",
-            "type": "object"
-          }
-        },
-        "datasetUrlField": {
-          "title": "Dataset URL Field (선택)",
-          "description": "Optional explicit row field containing Coupang URLs or product IDs. Leave blank for automatic detection.",
-          "type": "string",
-          "default": ""
-        },
-        "maxDatasetItems": {
-          "title": "Max Dataset Rows",
-          "description": "Maximum upstream rows loaded from datasetId (1-1000).\nExample values: 100",
-          "type": "integer",
-          "default": 100,
-          "prefill": 100,
-          "examples": [
-            100
-          ]
-        },
-        "sort": {
-          "title": "Search Sort Order (정렬 순서)",
-          "description": "Coupang SERP sort order (scoreDesc = Coupang Ranking, salePriceAsc = Lowest Price, salePriceDesc = Highest Price, saleCountDesc = Best Selling, latestAsc = Latest).\nExample values: \"scoreDesc\"",
-          "type": "string",
-          "enum": [
-            "scoreDesc",
-            "salePriceAsc",
-            "salePriceDesc",
-            "saleCountDesc",
-            "latestAsc"
-          ],
-          "default": "scoreDesc",
-          "prefill": "scoreDesc",
-          "examples": [
-            "scoreDesc"
-          ]
-        },
-        "maxProductsPerQuery": {
-          "title": "Max Products Per Query (최대 수집 상품 수)",
-          "description": "Maximum number of products to extract per keyword in search mode (supports multi-page pagination up to 100).\nExample values: 20",
-          "type": "integer",
-          "default": 20,
-          "prefill": 20,
-          "examples": [
-            20
-          ]
-        },
-        "excludeAds": {
-          "title": "Exclude Sponsored Ad Listings (광고 상품 제외)",
-          "description": "Skip sponsored ad placements (srp_product_ads) in search mode to return clean sequential organic rankings (organicRank).\nExample values: true",
-          "type": "boolean",
-          "default": true,
-          "prefill": true,
-          "examples": [
-            true
-          ]
-        },
-        "rocketOnly": {
-          "title": "Rocket Delivery Only (로켓배송 상품만)",
-          "description": "Keep only Rocket Delivery / Rocket Merchant / Rocket Fresh / Rocket Global eligible products in search mode.",
-          "type": "boolean",
-          "default": false,
-          "prefill": false
-        },
-        "minPrice": {
-          "title": "Minimum Price (KRW)",
-          "description": "Optional lower salePrice bound in Korean Won (KRW) applied in search mode.",
-          "type": "integer"
-        },
-        "maxPrice": {
-          "title": "Maximum Price (KRW)",
-          "description": "Optional upper salePrice bound in Korean Won (KRW) applied in search mode.",
-          "type": "integer"
-        },
-        "minRating": {
-          "title": "Minimum Rating (0–5)",
-          "description": "Optional minimum star rating filter in search mode (e.g., 4.5).",
-          "type": "number"
-        },
-        "proxyConfiguration": {
-          "title": "Proxy Configuration",
-          "description": "Apify Proxy configuration. Apify UNBLOCKER is pre-configured for reliable zero-browser Coupang access without Akamai blocks (conflicting country flags are auto-normalized at runtime).\nExample values: {\"useApifyProxy\":true,\"apifyProxyGroups\":[\"UNBLOCKER\"]}",
-          "type": "object",
-          "default": {
-            "useApifyProxy": true,
-            "apifyProxyGroups": [
-              "UNBLOCKER"
-            ]
-          },
-          "prefill": {
-            "useApifyProxy": true,
-            "apifyProxyGroups": [
-              "UNBLOCKER"
-            ]
-          },
-          "properties": {
-            "useApifyProxy": {
-              "title": "Use Apify Proxy",
-              "type": "boolean",
-              "description": "Whether to use Apify Proxy. Set this to false when you want to use custom proxy URLs.",
-              "default": true
-            },
-            "apifyProxyGroups": {
-              "title": "Apify Proxy Groups",
-              "type": "array",
-              "description": "Select specific Apify Proxy groups to use (e.g., RESIDENTIAL, DATACENTER).\n**DATACENTER:**\nThe fastest and cheapest option. It uses datacenters to change your IP address. Note that there is a chance of being blocked because of the activity of other users.\n\n**RESIDENTIAL:**\nIP addresses located in homes and offices around the world. These IPs are the least likely to be blocked.",
-              "items": {
-                "type": "string",
-                "title": "Proxy group name",
-                "description": "Proxy group name",
-                "enum": [
-                  "RESIDENTIAL",
-                  "DATACENTER"
-                ]
-              }
-            },
-            "proxyUrls": {
-              "title": "Proxy URLs",
-              "type": "array",
-              "description": "List of custom proxy URLs to be used instead of the Apify Proxy.",
-              "items": {
-                "type": "string",
-                "title": "Custom proxy URL",
-                "description": "Custom proxy URL"
-              }
-            }
-          },
-          "required": [
-            "useApifyProxy"
-          ],
-          "examples": [
-            {
-              "useApifyProxy": true,
-              "apifyProxyGroups": [
-                "UNBLOCKER"
-              ]
-            }
-          ]
-        },
-        "maxTotalChargeUsd": {
-          "title": "Max Total Charge (USD)",
-          "description": "Optional hard Pay-Per-Event spending cap (USD) for this run. Stops pushing/charging before crossing this cap.",
-          "type": "number"
-        },
-        "waitSecs": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 45,
-          "default": 30,
-          "description": "Max seconds (0–45, default 30) to cap the wait for the Actor run to reach terminal state. For long-running Actors the response returns at the cap with the current run status; follow `nextStep` to poll via get-actor-run. Set to 0 to fire-and-forget."
-        }
-      },
-      "$id": "https://apify.com/mcp/studio001--coupang-search-detail-pro-api/schema.json"
-    },
-    "outputSchema": {
-      "type": "object",
-      "properties": {
-        "runId": {
-          "type": "string",
-          "description": "Actor run ID"
-        },
-        "apifyConsoleUrl": {
-          "type": "string",
-          "description": "Personalized Apify Console link to the run; present only for Console sessions"
-        },
-        "actorId": {
-          "type": "string",
-          "description": "Stable Apify Actor ID from the run record"
-        },
-        "actorName": {
-          "type": "string",
-          "description": "\"username/actor-name\""
-        },
-        "status": {
-          "type": "string",
-          "description": "Run status: READY | RUNNING | TIMING-OUT | TIMED-OUT | ABORTING | ABORTED | SUCCEEDED | FAILED"
-        },
-        "statusMessage": {
-          "type": "string",
-          "description": "Pass-through from Apify run.statusMessage"
-        },
-        "exitCode": {
-          "type": "number",
-          "description": "Actor process exit code; populated for terminal states (especially FAILED)"
-        },
-        "startedAt": {
-          "type": "string",
-          "description": "ISO timestamp when the run started"
-        },
-        "finishedAt": {
-          "type": "string",
-          "description": "ISO timestamp when the run finished (terminal states only)"
-        },
-        "stats": {
-          "type": "object",
-          "description": "Run statistics",
-          "properties": {
-            "runTimeSecs": {
-              "type": "number"
-            },
-            "computeUnits": {
-              "type": "number"
-            },
-            "memMaxBytes": {
-              "type": "number"
-            }
-          }
-        },
-        "storages": {
-          "type": "object",
-          "description": "Dataset and key-value store metadata, keyed by alias. \"default\" is always the primary entry.",
-          "properties": {
-            "datasets": {
-              "type": "object",
-              "description": "Map of dataset alias → metadata. Key \"default\" is always the run's primary dataset.",
-              "properties": {
-                "default": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "description": "Dataset ID"
-                    },
-                    "apifyConsoleUrl": {
-                      "type": "string",
-                      "description": "Personalized Apify Console link to the dataset; present only for Console sessions"
-                    },
-                    "name": {
-                      "type": "string"
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "itemCount": {
-                      "type": "number"
-                    },
-                    "inflatedBytes": {
-                      "type": "number",
-                      "description": "Approximate uncompressed byte size of the dataset. Use with itemCount to pick limit/fields before fetching."
-                    },
-                    "fields": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      },
-                      "description": "Paths that work as a fields selection (e.g. [\"results\", \"metadata.url\"]); an array field appears by its top-level name."
-                    },
-                    "itemsSchema": {
-                      "type": "object",
-                      "description": "JSON Schema for rows in the dataset at `storages.datasets.default.id`: the field names and types the Actor declares. It describes the row shape and is not part of the response, which does not include the rows either. Its top-level field names work in the `fields` selection of `get-dataset-items`.",
-                      "properties": {
-                        "mode": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "query": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "sort": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "page": {
-                          "type": [
-                            "integer",
-                            "null"
-                          ]
-                        },
-                        "rank": {
-                          "type": [
-                            "integer",
-                            "null"
-                          ]
-                        },
-                        "organicRank": {
-                          "type": [
-                            "integer",
-                            "null"
-                          ]
-                        },
-                        "productId": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "itemId": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "vendorItemId": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "productName": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "brandName": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "categoryPath": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "currency": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "salePrice": {
-                          "type": [
-                            "number",
-                            "null"
-                          ]
-                        },
-                        "originalPrice": {
-                          "type": [
-                            "number",
-                            "null"
-                          ]
-                        },
-                        "discountRate": {
-                          "type": [
-                            "number",
-                            "null"
-                          ]
-                        },
-                        "unitPriceText": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "rating": {
-                          "type": [
-                            "number",
-                            "null"
-                          ]
-                        },
-                        "reviewCount": {
-                          "type": [
-                            "integer",
-                            "null"
-                          ]
-                        },
-                        "isAd": {
-                          "type": [
-                            "boolean",
-                            "null"
-                          ]
-                        },
-                        "isRocket": {
-                          "type": [
-                            "boolean",
-                            "null"
-                          ]
-                        },
-                        "isRocketMerchant": {
-                          "type": [
-                            "boolean",
-                            "null"
-                          ]
-                        },
-                        "isRocketGlobal": {
-                          "type": [
-                            "boolean",
-                            "null"
-                          ]
-                        },
-                        "isTomorrowDelivery": {
-                          "type": [
-                            "boolean",
-                            "null"
-                          ]
-                        },
-                        "isCoupangPick": {
-                          "type": [
-                            "boolean",
-                            "null"
-                          ]
-                        },
-                        "freeShipping": {
-                          "type": [
-                            "boolean",
-                            "null"
-                          ]
-                        },
-                        "isSoldOut": {
-                          "type": [
-                            "boolean",
-                            "null"
-                          ]
-                        },
-                        "isLowStock": {
-                          "type": [
-                            "boolean",
-                            "null"
-                          ]
-                        },
-                        "deliveryDateText": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "shippingInfoText": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "cashbackText": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "couponText": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "sellerName": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "description": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "badges": {
-                          "type": [
-                            "array",
-                            "null"
-                          ],
-                          "items": {
-                            "type": "string"
-                          }
-                        },
-                        "images": {
-                          "type": [
-                            "array",
-                            "null"
-                          ],
-                          "items": {
-                            "type": "string"
-                          }
-                        },
-                        "specifications": {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        },
-                        "options": {
-                          "type": [
-                            "array",
-                            "null"
-                          ]
-                        },
-                        "imageUrl": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "productUrl": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "sourceDatasetId": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "status": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "error": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        }
-                      }
-                    }
-                  },
-                  "required": [
-                    "id"
-                  ]
-                }
-              },
-              "required": [
-                "default"
-              ],
-              "additionalProperties": {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "description": "Dataset ID"
-                  },
-                  "apifyConsoleUrl": {
-                    "type": "string",
-                    "description": "Personalized Apify Console link to the dataset; present only for Console sessions"
-                  },
-                  "name": {
-                    "type": "string"
-                  },
-                  "title": {
-                    "type": "string"
-                  },
-                  "itemCount": {
-                    "type": "number"
-                  },
-                  "inflatedBytes": {
-                    "type": "number",
-                    "description": "Approximate uncompressed byte size of the dataset. Use with itemCount to pick limit/fields before fetching."
-                  },
-                  "fields": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    },
-                    "description": "Paths that work as a fields selection (e.g. [\"results\", \"metadata.url\"]); an array field appears by its top-level name."
-                  }
-                },
-                "required": [
-                  "id"
-                ]
-              }
-            },
-            "keyValueStores": {
-              "type": "object",
-              "description": "Map of key-value store alias → metadata. Key \"default\" is always the run's primary store.",
-              "properties": {
-                "default": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "description": "Key-value store ID"
-                    },
-                    "apifyConsoleUrl": {
-                      "type": "string",
-                      "description": "Personalized Apify Console link to the store; present only for Console sessions"
-                    },
-                    "name": {
-                      "type": "string"
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "keyCount": {
-                      "type": "number",
-                      "description": "Total number of keys (omitted when truncated)"
-                    },
-                    "keys": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      },
-                      "description": "Up to 50 key names"
-                    }
-                  },
-                  "required": [
-                    "id"
-                  ]
-                }
-              },
-              "required": [
-                "default"
-              ],
-              "additionalProperties": {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "description": "Key-value store ID"
-                  },
-                  "apifyConsoleUrl": {
-                    "type": "string",
-                    "description": "Personalized Apify Console link to the store; present only for Console sessions"
-                  },
-                  "name": {
-                    "type": "string"
-                  },
-                  "title": {
-                    "type": "string"
-                  },
-                  "keyCount": {
-                    "type": "number",
-                    "description": "Total number of keys (omitted when truncated)"
-                  },
-                  "keys": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    },
-                    "description": "Up to 50 key names"
-                  }
-                },
-                "required": [
-                  "id"
-                ]
-              }
-            }
-          }
-        },
-        "output": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "string"
-          },
-          "description": "Links to the run's results, keyed by the names the Actor gives its outputs. Links to the default dataset and key-value store open without a token. Absent when the Actor defines no outputs, and in abort responses."
-        },
-        "tip": {
-          "type": "object",
-          "description": "Advisory guidance RAG Web Browser wrote to its key-value store under the reserved \"TIP\" key",
-          "properties": {
-            "message": {
-              "type": "string",
-              "description": "Truncated to 300 characters, with a trailing ellipsis if the Actor's message was longer"
-            },
-            "level": {
-              "type": "string",
-              "enum": [
-                "info",
-                "warning"
-              ],
-              "description": "Omitted when the Actor wrote an unrecognized level"
-            },
-            "recommendedActorId": {
-              "type": "string",
-              "description": "Apify Actor ID the tip recommends, when it names one"
-            },
-            "caveat": {
-              "type": "string",
-              "description": "Present when this session cannot run the Actor the tip recommends"
-            }
-          },
-          "required": [
-            "message"
-          ]
-        },
-        "summary": {
-          "type": "string",
-          "description": "Past-tense summary of the run state"
-        },
-        "nextStep": {
-          "type": "string",
-          "description": "One primary follow-up action with identifiers interpolated"
-        },
-        "usageNotice": {
-          "type": "string",
-          "description": "Present when the account is close to its monthly usage limit: what the user can do before runs get blocked. Pass it on to the user."
-        }
-      },
-      "required": [
-        "runId",
-        "actorId",
-        "status",
-        "storages",
-        "summary",
-        "nextStep"
-      ]
-    },
-    "annotations": {
-      "title": "studio001/coupang-search-detail-pro-api",
-      "readOnlyHint": false,
-      "destructiveHint": true,
-      "openWorldHint": true
-    },
-    "icons": [
-      {
-        "src": "https://apify-image-uploads-prod.s3.us-east-1.amazonaws.com/CLNK8ncoujF7p3KzA-actor-nZd550SC6x833xZJA-vE1UL0tF1v-coupang-search-detail-pro-api.png",
-        "mimeType": "image/png"
-      }
-    ]
   }
 ];
