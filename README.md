@@ -123,17 +123,17 @@ https://mcp.apify.com/?tools=fetch-actor-details,studio001/coupang-search-detail
 
 ## Honest Price Comparison
 
-Checked against public Apify `/v2/acts` metadata and default-build input schemas on **2026-12-18**. Prices per 1,000 rows, Free → Gold.
+Checked against public Apify `/v2/acts` metadata and default-build input schemas on **2026-12-31**. Prices per 1,000 rows, Free → Gold. The run start is for the Actor's default memory.
 
 | Actor | Run start | Search row | Product page added | Change tracking | Platform usage |
 |---|---:|---:|---|---|---|
 | **[`studio001/coupang-search-detail-pro-api`](https://apify.com/studio001/coupang-search-detail-pro-api?fpr=fp2m8h)** | **$0.00005** | **$2.00 → $1.40** | row billed as detail, $7.00 → $5.50 | `monitorName` or `previousDatasetId`; removed rows `$0`; with `onlyChanges` unchanged rows `$0` | **Included** |
-| `zen-studio/coupang-search-scraper` | $0.005 | $4.99 → $3.99 | +$2.99 add-on | none in input | Included |
-| `abotapi/coupang-scraper` | $0.003 | $1.90 → $1.50 | +$0.60 → +$0.30 add-on | `incrementalMode`, `stateKey`; unchanged and expired rows optional and billed | Paid by the user |
+| `zen-studio/coupang-search-scraper` | $0.01 | $5.00 → $4.00 | +$2.99 add-on | none in input | Included |
+| `abotapi/coupang-scraper` | $0.006 | $1.90 → $1.50 | +$0.60 → +$0.30 add-on | `incrementalMode`, `stateKey`; unchanged and expired rows optional and billed | Paid by the user |
 | `omkar-cloud/coupang-scraper` | $0.00005 | $2.00 → $1.40 | +$3.00 → +$2.10 add-on | `onlyNewOrChanged` on price, list price, discount or sold-out; `monitorName` | Included |
 | `piotrv1001/coupang-listings-scraper` | $0.00005 | $2.50 → $1.90 | `productUrls` input, one row per product | none in input | Included |
 
-Cheaper product pages exist (abotapi, omkar-cloud). This Actor's case is the monitor and SKU-exact product pages.
+Cheaper product pages exist (abotapi, omkar-cloud). Search rows can cost less too: abotapi charges $1.90 on Free before platform usage, and omkar-cloud $1.80 on Bronze and $1.60 on Silver against our $2.00 and $1.70. This Actor's case is the monitor and SKU-exact product pages.
 
 > **Spend safety:** Every run supports `maxTotalChargeUsd` so an AI agent loop or scheduled monitor can never exceed your budget.
 
